@@ -22,7 +22,8 @@ not in the same row or column. `−` and `÷` cages always have exactly two cell
     require, so Hard there means "the hardest available".)
 - **Cages:** clues turn red and are struck through when a cage is full but its numbers do not
   make the target. Optionally highlight the selected cage.
-- **Notes:** manual pencil marks, **Auto** (fill every candidate that fits its row, column and
+- **Notes:** manual pencil marks (tap the selected square again to switch notes mode on or
+  off, like the Notes button), **Auto** (fill every candidate that fits its row, column and
   cage), **Trim** (remove stale notes, in the settings menu) and **auto-clean** (placing a digit
   clears it from the notes in its row and column).
 - **Hints (`?`):** the first tap explains the next step and highlights the cells involved

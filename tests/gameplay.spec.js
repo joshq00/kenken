@@ -356,3 +356,55 @@ test.describe('grid sizes', () => {
     }
   });
 });
+
+test('tapping the selected square again toggles notes mode, like the Notes button', async ({
+  page,
+}) => {
+  await load(page);
+  await fresh(page, 'easy');
+  const i = await firstEmpty(page);
+  const j = await page.evaluate((i) => S.vals.findIndex((v, k) => !v && k !== i), i);
+  await cell(page, i).click(); // first tap selects, mode unchanged
+  await expect(page.locator('#note')).not.toHaveClass(/on/);
+  await cell(page, i).click(); // second tap in the same square
+  await expect(page.locator('#note')).toHaveClass(/on/);
+  await cell(page, i).click(); // and again turns it off
+  await expect(page.locator('#note')).not.toHaveClass(/on/);
+  await cell(page, i).click();
+  await cell(page, j).click(); // a different square only selects
+  await expect(page.locator('#note')).toHaveClass(/on/);
+  await cell(page, i).click();
+  await expect(page.locator('#note')).toHaveClass(/on/);
+});
+
+test('the square picked at the start and arrow-key moves need one tap before a tap toggles notes', async ({
+  page,
+}) => {
+  await load(page);
+  await fresh(page, 'easy');
+  const start = await page.evaluate(() => sel);
+  await cell(page, start).click(); // already selected, but not by a tap
+  await expect(page.locator('#note')).not.toHaveClass(/on/);
+  await cell(page, start).click();
+  await expect(page.locator('#note')).toHaveClass(/on/);
+  await page.click('#note'); // notes off again
+  await page.keyboard.press('ArrowRight');
+  const moved = await page.evaluate(() => sel);
+  await cell(page, moved).click(); // selected by the keyboard: one tap to "arm" it
+  await expect(page.locator('#note')).not.toHaveClass(/on/);
+  await cell(page, moved).click();
+  await expect(page.locator('#note')).toHaveClass(/on/);
+});
+
+test('tapping the selected square while paused or after winning leaves notes mode alone', async ({
+  page,
+}) => {
+  await load(page);
+  await fresh(page, 'easy');
+  const i = await firstEmpty(page);
+  await cell(page, i).click();
+  await page.click('#pz');
+  await cell(page, i).click({ force: true });
+  await page.click('#pz');
+  await expect(page.locator('#note')).not.toHaveClass(/on/);
+});

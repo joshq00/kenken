@@ -6,6 +6,7 @@
  * (`sel`, `noteMode`, `paused`, `HX` = current hint, `size` = chosen grid size).
  */
 let S = {},
+  tappedCell = -1, // square last selected by tapping (see the cell tap handler)
   diff = 'medium',
   size = 6,
   sel = -1,
@@ -52,7 +53,11 @@ function buildBoard() {
     if (sh.length) d.style.boxShadow = sh.join(',');
     d.onclick = () => {
       if (!S.vals) return;
-      sel = i;
+      // Tapping the already-selected square again flips notes mode, like the Notes button.
+      // (Only a square you selected by tapping counts: the one picked automatically at the
+      // start of a game, or by the arrow keys, needs one tap first.)
+      if (i === sel && i === tappedCell && !paused && !S.done) noteMode = !noteMode;
+      sel = tappedCell = i;
       HX = null;
       render();
     };
@@ -111,6 +116,7 @@ function start({ sol, cages, n, seed }) {
   // Start on a one-cell cage if there is one (it is a free answer), else the first cell.
   const one = CAGES.find((c) => c.cells.length === 1);
   sel = one ? one.cells[0] : 0;
+  tappedCell = -1;
   HX = null;
   paused = false;
   board.classList.remove('pause');
