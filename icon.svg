@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#1a1a1a"/>
+<g transform="translate(94 94)"><rect width="324" height="324" rx="18" fill="#fff"/>
+<g stroke="#bbb" stroke-width="3"><path d="M108 0V324M216 0V324M0 108H324M0 216H324"/></g>
+<g stroke="#1a1a1a" stroke-width="9" fill="none" stroke-linecap="square"><path d="M108 0V216M0 216H216M108 108H324M216 216V324"/></g>
+<g font-family="Georgia,serif" font-weight="700"><g font-size="30" fill="#1a1a1a" font-family="system-ui,sans-serif"><text x="10" y="34">6×</text><text x="118" y="34">3−</text><text x="118" y="142">11+</text><text x="10" y="250">2÷</text></g>
+<g font-size="58" text-anchor="middle" fill="#2a5fc9" font-family="system-ui,sans-serif"><text x="54" y="88">2</text><text x="54" y="196">3</text><text x="162" y="88">1</text><text x="162" y="204">5</text><text x="270" y="204">6</text></g></g></g></svg>

@@ -1,0 +1,17 @@
+{
+  "name": "kenken",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-capable KenKen with cages, hints, auto-candidates and three difficulty levels",
+  "scripts": {
+    "start": "serve -l 4173 .",
+    "test": "playwright test",
+    "format": "prettier --write \"**/*.{html,css,js,json,webmanifest,md,yml}\"",
+    "format:check": "prettier --check \"**/*.{html,css,js,json,webmanifest,md,yml}\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "prettier": "^3.3.0",
+    "serve": "^14.2.0"
+  }
+}
