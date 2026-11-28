@@ -4,11 +4,11 @@ const { test, expect } = require('@playwright/test');
 const { load, ready, fresh, topOf, openMenu } = require('./helpers');
 
 test.describe('layout', () => {
-  test('header is a single row: difficulty, timer + pause, gear, hint; no title or status bar', async ({
+  test('header controls are a single row (difficulty, timer + pause, gear, hint) under the title, with no status bar', async ({
     page,
   }) => {
     await load(page);
-    await expect(page.locator('h1')).toHaveCount(0);
+    await expect(page.locator('h1')).toHaveText('KenKen'); // title sits above the header row
     // Compare vertical centres: controls differ in height but must share one row.
     const centres = await page.evaluate(() =>
       ['#diff', '#tm', '#pz', '#gear', '#hint'].map((sel) => {
@@ -126,7 +126,7 @@ test.describe('layout', () => {
     // Nearly full width on phones; on wide screens the app is capped at ~520px.
     // On very short screens the pad claims height, so allow a smaller board.
     const short = await page.evaluate(() => innerHeight < 600);
-    expect(w).toBeGreaterThanOrEqual(short ? 280 : Math.min(vw * 0.9, 440));
+    expect(w).toBeGreaterThanOrEqual(short ? 240 : Math.min(vw * 0.9, 440));
   });
 
   test('clue text and notes stay readable on a 9x9 grid', async ({ page }) => {

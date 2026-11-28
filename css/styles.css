@@ -195,7 +195,7 @@ button:focus-visible {
     max(
       220px,
       calc(
-        100dvh - 146px - 3 * var(--pad-h) - env(safe-area-inset-top, 0px) -
+        100dvh - 180px - 3 * var(--pad-h) - env(safe-area-inset-top, 0px) -
           env(safe-area-inset-bottom, 0px)
       )
     )
@@ -549,4 +549,27 @@ button:focus-visible {
   background: var(--acc);
   color: var(--accfg);
   padding: 12px;
+}
+
+/* Page title, on its own row above the controls. */
+.title {
+  flex: none;
+  margin: 0;
+  text-align: center;
+  font:
+    700 24px/1.1 Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+@media (max-height: 600px) {
+  .title {
+    font-size: 20px;
+  }
+}
+
+/* Keep the board square: without this its content (digit rows) can force it taller than wide
+   on short screens, which is what pushed the footer off the bottom. */
+#board {
+  min-height: 0;
+  height: auto;
 }
