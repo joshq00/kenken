@@ -72,8 +72,11 @@ function buildBoard() {
   sizeVars();
 }
 
-/** Starts a new game at the current difficulty and size. Pass a seed string to replay a puzzle. */
-function newGame(seed) {
+/**
+ * Starts a new game at the current difficulty and size. Pass a seed string to replay a puzzle,
+ * and a saved game (see save.js) to carry on where it was left.
+ */
+function newGame(seed, saved) {
   clearInterval(tick);
   $('#ov').classList.remove('show');
   msg(`Generating a ${size}×${size} ${diff} puzzle…`);
@@ -82,6 +85,7 @@ function newGame(seed) {
     const g = generate(diff, typeof seed === 'string' ? seed : makeSeed(diff, size));
     board.style.opacity = 1;
     start(g);
+    if (saved) applySave(saved); // picks up a saved game if it fits this puzzle
   }, 30);
 }
 function start({ sol, cages, n, seed }) {
@@ -244,6 +248,7 @@ function render() {
   $('#hn').textContent = 'Hints: ' + S.hints;
   $('#undo').style.opacity = S.hist.length ? 1 : 0.4;
   $('#redo').style.opacity = S.redo.length ? 1 : 0.4;
+  scheduleSave();
 }
 
 /** What each empty cell can still be: row/column/cage logic minus hinted-away candidates. */

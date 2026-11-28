@@ -12,6 +12,7 @@ const FILES = [
   'js/hints.js',
   'js/history.js',
   'js/ui.js',
+  'js/save.js',
   'js/main.js',
   'manifest.webmanifest',
   'icons/icon-180.png',

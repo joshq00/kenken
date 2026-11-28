@@ -32,6 +32,11 @@ not in the same row or column. `−` and `÷` cages always have exactly two cell
 - **Seeds:** every puzzle has a short code like `M6-7K3F2Q` (difficulty, size, six characters).
   The same seed gives the same puzzle on every device. Copy it, share a link, or load a friend's
   from the settings menu. A link like `?seed=M6-7K3F2Q` opens that exact puzzle.
+- **Picks up where you left off:** the game in progress (numbers, notes, mistakes, hints,
+  timer and recent undo history) is saved in `localStorage` as you play, so closing the app or
+  the browser killing the tab loses nothing. Only your moves are stored; the puzzle is rebuilt
+  from its seed. A finished game is not restored. Opening a link to a different seed replaces
+  the saved game.
 - **Errors** are highlighted and counted. **Undo / redo** show what changed.
 - **Settings (gear):** grid size, light / dark / auto theme, error display, auto-clean,
   highlights. Preferences are saved in `localStorage`.
@@ -47,6 +52,7 @@ js/game.js              game state, rendering, input, notes tools, size/difficul
 js/hints.js             hint engine (picks the simplest step from the solver's techniques)
 js/history.js           undo / redo and the "what changed" flash
 js/ui.js                keyboard, pause, settings menu, theme, saved preferences, seeds
+js/save.js              saves the game in progress and restores it on the next visit
 js/main.js              starts the first game (loaded last)
 sw.js, manifest.webmanifest, icons/    offline support and installability
 tests/                  Playwright tests (logic, gameplay, layout, seeds, PWA)

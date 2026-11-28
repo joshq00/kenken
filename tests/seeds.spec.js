@@ -259,8 +259,13 @@ test.describe('seed controls', () => {
     await page.goto('/?seed=E9-ABC234');
     await ready(page);
     expect(await page.evaluate(() => N)).toBe(9);
+    // The 9x9 is now the game in progress, so it is what comes back...
     await page.goto('/');
     await ready(page);
-    expect(await page.evaluate(() => N)).toBe(5);
+    expect(await page.evaluate(() => S.seed)).toBe('E9-ABC234');
+    // The chooser shows what is in play, but the size you picked yourself is still saved as 5.
+    await expect(page.locator('#size button[data-n="9"]')).toHaveClass(/on/);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kk.size')))).toBe(5);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kk.diff')))).not.toBe('easy'); // the link's level
   });
 });
