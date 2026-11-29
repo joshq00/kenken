@@ -408,3 +408,81 @@ test('tapping the selected square while paused or after winning leaves notes mod
   await page.click('#pz');
   await expect(page.locator('#note')).not.toHaveClass(/on/);
 });
+
+test.describe('hint counting', () => {
+  const hints = (page) => page.evaluate(() => S.hints);
+  /** Leaves exactly one empty cell, so the next hint is a plain "fill this in". */
+  const oneLeft = (page) =>
+    page.evaluate(() => {
+      const i = S.vals.findIndex((v) => !v);
+      S.vals = S.sol.slice();
+      S.vals[i] = 0;
+      render();
+      return i;
+    });
+
+  test('showing a hint costs one; applying that same hint costs nothing more', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    expect(await hints(page)).toBe(0);
+    await page.click('#hint'); // expose
+    expect(await hints(page)).toBe(1);
+    await page.click('#hint'); // execute
+    expect(await hints(page)).toBe(1);
+  });
+
+  test('doing the hinted move yourself still costs just the one', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    const i = await oneLeft(page);
+    await page.click('#hint');
+    expect(await page.evaluate(() => HX.i)).toBe(i);
+    const v = await solutionAt(page, i);
+    await place(page, i, v);
+    expect(await hints(page)).toBe(1);
+  });
+
+  test('showing the same unchanged hint again is not charged twice', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    await page.click('#hint');
+    await page.evaluate(() => {
+      HX = null; // dismissed without applying (e.g. tapped elsewhere)
+      render();
+    });
+    await page.click('#hint');
+    expect(await hints(page)).toBe(1);
+  });
+
+  test('each new step that is shown counts as another hint', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    await page.click('#hint');
+    await page.click('#hint'); // applied: the board changes
+    await page.click('#hint'); // next step shown
+    expect(await hints(page)).toBe(2);
+  });
+
+  test('the count shows in the settings menu and survives a reload', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    await page.click('#hint');
+    await page.reload();
+    await ready(page);
+    expect(await hints(page)).toBe(1);
+    await openMenu(page);
+    await expect(page.locator('#hn')).toHaveText('Hints: 1');
+  });
+
+  test('a hint that was showing when the app closed is not charged again on return', async ({
+    page,
+  }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    await page.click('#hint');
+    await page.reload();
+    await ready(page);
+    await page.click('#hint'); // the same step, shown again
+    expect(await hints(page)).toBe(1);
+  });
+});

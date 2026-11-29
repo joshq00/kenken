@@ -23,6 +23,7 @@ function saveGame() {
     elim: S.elim,
     mist: S.mist,
     hints: S.hints,
+    hk: S.hintKey, // so a hint that is still showing is not charged again after a restart
     t: S.t,
     sel,
     hist: S.hist.slice(-SAVE_UNDO),
@@ -61,6 +62,7 @@ function applySave(d) {
     S.hist = hist;
     S.mist = Math.max(0, d.mist | 0);
     S.hints = Math.max(0, d.hints | 0);
+    S.hintKey = typeof d.hk === 'string' ? d.hk : undefined;
     S.t = Math.max(0, d.t | 0);
     if (Number.isInteger(d.sel) && d.sel >= 0 && d.sel < N * N) sel = d.sel;
     time();

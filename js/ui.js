@@ -220,3 +220,18 @@ $('#seedForm').addEventListener('submit', (e) => {
   newGame(parsed.seed);
 });
 $('#seedIn').addEventListener('input', () => ($('#seedErr').hidden = true));
+
+// ---- Orientation ----
+// Portrait only. The manifest asks for it (installed app); here we also ask the browser where
+// it allows that. iOS never allows it for web pages, so when the phone is turned sideways we
+// also pin the layout to the viewport and reset any scroll offset the rotation left behind.
+try {
+  screen.orientation.lock('portrait').catch(() => {});
+} catch (e) {}
+
+function resetViewport() {
+  scrollTo(0, 0);
+  document.querySelector('.app').scrollTop = 0;
+}
+addEventListener('orientationchange', () => setTimeout(resetViewport, 150));
+addEventListener('resize', resetViewport);

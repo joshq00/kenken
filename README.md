@@ -28,7 +28,8 @@ not in the same row or column. `−` and `÷` cages always have exactly two cell
   clears it from the notes in its row and column).
 - **Hints (`?`):** the first tap explains the next step and highlights the cells involved
   (yellow = the pattern, red = candidates to remove); the second tap applies it. If you make
-  the move yourself, the same hint is not offered again. Hints name the rule, for example
+  the move yourself, the same hint is not offered again. A hint is counted once, when it is
+  shown; applying it (or making the move yourself) costs nothing more. Hints name the rule, for example
   "the 12× cage can only be 3×4 or 2×6".
 - **Seeds:** every puzzle has a short code like `M6-7K3F2Q` (difficulty, size, six characters).
   The same seed gives the same puzzle on every device. Copy it, share a link, or load a friend's
@@ -41,6 +42,9 @@ not in the same row or column. `−` and `÷` cages always have exactly two cell
 - **Errors** are highlighted and counted. **Undo / redo** show what changed.
 - **Settings (gear):** grid size, light / dark / auto theme, error display, auto-clean,
   highlights. Preferences are saved in `localStorage`.
+- **Portrait only:** the app asks for portrait, pins its layout to the screen so a rotation
+  can never leave it shifted, and covers the screen with a "turn your phone upright" note if a
+  phone is held sideways.
 - **Installable:** works as a home-screen app on iOS and Android and runs offline.
 
 ## Project layout

@@ -298,3 +298,56 @@ test('every file the service worker precaches exists', async ({ request }) => {
   expect(files.length).toBeGreaterThan(8);
   for (const f of files) expect((await request.get('/' + f)).ok(), f).toBe(true);
 });
+
+test.describe('rotation', () => {
+  test('rotating sideways and back leaves the layout exactly where it was', async ({ page }) => {
+    await load(page);
+    await fresh(page, 'easy');
+    const { width, height } = page.viewportSize();
+    const snapshot = () =>
+      page.evaluate(() => {
+        const r = (s) => {
+          const b = document.querySelector(s).getBoundingClientRect();
+          return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)];
+        };
+        return { board: r('#board'), pad: r('#pad'), top: r('.top'), scrollY, scrollX };
+      });
+    const before = await snapshot();
+    await page.setViewportSize({ width: height, height: width }); // sideways
+    await page.evaluate(
+      () => (window.scrollTo(30, 40), (document.querySelector('.app').scrollTop = 25)),
+    );
+    await page.setViewportSize({ width, height }); // back upright
+    await page.waitForTimeout(250);
+    expect(await snapshot()).toEqual(before);
+  });
+
+  test('the page is pinned to the viewport and cannot be scrolled out of place', async ({
+    page,
+  }) => {
+    await load(page);
+    const pos = await page.evaluate(() => [
+      getComputedStyle(document.documentElement).position,
+      getComputedStyle(document.querySelector('.app')).position,
+    ]);
+    expect(pos).toEqual(['fixed', 'fixed']);
+  });
+
+  test('on a phone held sideways, a "turn your phone upright" cover is shown', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'desktop', 'desktop windows are not asked to rotate');
+    await load(page);
+    const { width, height } = page.viewportSize();
+    await expect(page.locator('#rotate')).toBeHidden();
+    await page.setViewportSize({ width: Math.max(width, height), height: Math.min(width, height) });
+    await expect(page.locator('#rotate')).toBeVisible();
+    await page.setViewportSize({ width: Math.min(width, height), height: Math.max(width, height) });
+    await expect(page.locator('#rotate')).toBeHidden();
+  });
+
+  test('portrait is requested in the manifest', async ({ request }) => {
+    const m = await (await request.get('/manifest.webmanifest')).json();
+    expect(m.orientation).toBe('portrait');
+  });
+});
