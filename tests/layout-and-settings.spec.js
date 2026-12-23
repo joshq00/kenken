@@ -19,6 +19,40 @@ test.describe('layout', () => {
     expect(Math.max(...centres) - Math.min(...centres)).toBeLessThanOrEqual(6); // one line
   });
 
+  test('header items are packed together on the left, not spread across the width', async ({
+    page,
+  }) => {
+    await load(page);
+    const m = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      const app = r('.app');
+      return {
+        diffToTimer: r('.tmr').left - r('#diff').right,
+        timerToGear: r('#gear').left - r('#pz').right,
+        hintRight: r('#hint').right - app.left,
+        hintVsGear: r('#hint').left - r('#gear').right,
+        appW: app.width,
+      };
+    });
+    expect(m.diffToTimer).toBeLessThanOrEqual(24);
+    expect(m.timerToGear).toBeLessThanOrEqual(24);
+    expect(m.hintVsGear).toBeLessThanOrEqual(12);
+    if (m.appW > 450) expect(m.hintRight).toBeLessThan(m.appW * 0.8); // visibly packed left
+  });
+
+  test('on a narrow half-width screen the hint and settings buttons are still reachable', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 330, height: 700 });
+    await load(page);
+    const m = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { hint: r('#hint').right, gear: r('#gear').right, vw: innerWidth };
+    });
+    expect(m.hint).toBeLessThanOrEqual(m.vw);
+    expect(m.gear).toBeLessThanOrEqual(m.vw);
+  });
+
   test('under the board: action buttons and digits side by side, digits on the right', async ({
     page,
   }) => {
@@ -207,6 +241,19 @@ test.describe('settings dropdown', () => {
     await page.click('#gear');
     await page.keyboard.press('Escape');
     await expect(page.locator('#menu')).not.toHaveClass(/open/);
+  });
+
+  test('the menu opens under the gear and stays on screen', async ({ page }) => {
+    await load(page);
+    await page.click('#gear');
+    const m = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { menu: r('#menu'), gear: r('#gear'), vw: innerWidth };
+    });
+    expect(m.menu.left).toBeGreaterThanOrEqual(0);
+    expect(m.menu.right).toBeLessThanOrEqual(m.vw);
+    expect(m.menu.top).toBeGreaterThanOrEqual(m.gear.bottom - 1);
+    expect(m.menu.left).toBeLessThanOrEqual(m.gear.right); // anchored near the gear
   });
 
   test('theme: Light, Dark and Auto apply immediately and are remembered', async ({ page }) => {

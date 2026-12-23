@@ -111,7 +111,18 @@ document
 
 const menu = $('#menu'),
   gear = $('#gear');
+/** Puts the menu under the gear (clamped to the screen) instead of at a fixed screen edge. */
+function placeMenu() {
+  const g = gear.getBoundingClientRect();
+  const w = Math.min(320, innerWidth - 20);
+  const left = Math.max(10, Math.min(g.right - w, innerWidth - w - 10));
+  menu.style.left = left + 'px';
+  menu.style.right = 'auto';
+  menu.style.top = g.bottom + 6 + 'px';
+  menu.style.maxHeight = innerHeight - g.bottom - 16 + 'px';
+}
 const menuOpen = (o) => {
+  if (o) placeMenu();
   menu.classList.toggle('open', o);
   gear.setAttribute('aria-expanded', o);
 };

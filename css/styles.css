@@ -119,8 +119,8 @@ button:focus-visible {
 .top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  justify-content: flex-start; /* packed together, not spread edge to edge */
+  gap: 14px;
 }
 .seg {
   display: flex;
@@ -611,5 +611,34 @@ body {
   }
   #rotate span {
     font-size: 40px;
+  }
+}
+
+/* Header items sit together on the left (so a foldable's second screen never covers the
+   hint and settings buttons). The timer and the buttons keep a modest gap, not a stretch. */
+.top {
+  justify-content: flex-start;
+}
+.tmr {
+  margin-left: 2px;
+}
+
+/* Very narrow screens (half of a foldable, small phones): tighten the header so it fits. */
+@media (max-width: 380px) {
+  .top {
+    gap: 6px;
+  }
+  .seg button {
+    padding: 5px 8px;
+    font-size: 12.5px;
+  }
+  #tm {
+    min-width: 34px;
+    font-size: 14px;
+  }
+  .ib {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
   }
 }
